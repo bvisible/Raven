@@ -222,6 +222,11 @@ def add_user_to_raven(doc, method):
 	# If the auto-create setting is set to True, check if the user is a System user. If yes, then create a Raven User record for the user.
 	# Else, check if the user has a Raven User role. If yes, then create a Raven User record for the user if not already created.
 
+	# //// Neoffice — a firm's seat never joins the company chat: neoffice_theme sets this flag on every save of one. Upstream
+	# dropped the early return on it; Raven then tried to add the seat, the theme's guard threw, and the first sign-in failed.
+	if doc.flags.deleting_raven_user:
+		return
+
 	# If the user is already added to Raven, do nothing.
 	if frappe.db.exists("Raven User", {"user": doc.name}):
 		# Check if the role is still present. If not, then inactivate the Raven User record.
