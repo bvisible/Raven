@@ -58,6 +58,9 @@ def get_client_id():
 		"system_timezone": frappe.get_system_settings("time_zone"),
 		"app_name": app_name,
 		"sitename": frappe.local.site,
+		# //// Neoffice - the site's canonical address: the hub gives a site a new address and its old one redirects to
+		# //// it only for a while; the app moves its stored address to this one when they differ (maintenance#3818).
+		"site_url": frappe.utils.get_url(),
 		# Read from the modules: Frappe's get_versions is closed to guests.
 		"raven_version": raven.__version__,
 		"frappe_version": frappe.__version__,
