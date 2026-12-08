@@ -37,8 +37,11 @@ def usable_client_id(client_id: str | None) -> str | None:
 	return client_id
 
 
+# //// Neoffice - a guest reads it before sign-in, to add the site: the site's public identity
+# //// only (no document, no user); the mark on the def line says so to the permission check
+# //// (maintenance#3818).
 @frappe.whitelist(allow_guest=True)
-def get_client_id():
+def get_client_id():  # permission-check: ok a guest adds the site before sign-in, public identity
 	"""What the app needs before login: OAuth client, versions, site identity. Stored on the device."""
 	app_name = frappe.get_website_settings("app_name") or frappe.get_system_settings("app_name")
 
