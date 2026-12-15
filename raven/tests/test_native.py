@@ -231,6 +231,13 @@ class TestNative(IntegrationTestCase):
 					for key, value in (read(app, field) or {}).items():
 						self.assertEqual(frappe.as_json(value), frappe.as_json((read(desk, field) or {}).get(key)))
 					continue
+				# //// Neoffice - rights lists: neoffice_theme's boot hook takes the doctypes of a switched-off business
+				# //// application out of Desk's rights (Administrator included); the app's lean boot does not run it.
+				# //// Desk's rights must all be in the app's, in the same order; extras are those closed doctypes.
+				if field.startswith("user.can_") and isinstance(read(app, field), list):
+					desk_rights = read(desk, field) or []
+					self.assertEqual(desk_rights, [d for d in read(app, field) if d in set(desk_rights)])
+					continue
 				self.assertEqual(frappe.as_json(read(app, field)), frappe.as_json(read(desk, field)))
 		titles = {entry["app_name"]: entry.get("app_title") for entry in desk.get("app_data") or []}
 		for entry in app["app_data"]:
