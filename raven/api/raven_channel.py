@@ -89,6 +89,12 @@ def get_channel_list(hide_archived: bool = False):
 	"""
 	get List of all channels where current user is a member (all includes public, private, open, and DM channels)
 	"""
+	# //// Neoffice — the role was never asked here: this list is a raw query, so the role permissions of Raven Channel never applied,
+	# //// and any signed-in desk account that belonged to a workspace received its channels (name, type, last message) without holding
+	# //// the Raven User role. get_all_channels, get_channels and the search index's permission filter all read this list.
+	# //// Same convention as raven/api/preview_links.py. To remove if upstream asks for the role here.
+	frappe.only_for("Raven User")
+
 	channel = frappe.qb.DocType("Raven Channel")
 	channel_member = frappe.qb.DocType("Raven Channel Member")
 

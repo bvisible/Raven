@@ -388,6 +388,10 @@ def get_search_result(
 	channel_type: str | None = None,
 	my_channel_only: bool = False,
 ):
+	# //// Neoffice — raw queries bypass the role permissions of the doctypes: without this, a desk account that belonged to a workspace
+	# //// but held no Raven User role could search the messages of its channels (see get_channel_list). To remove if upstream fixes it.
+	frappe.only_for("Raven User")
+
 	# Define the necessary document types
 	channel_member = frappe.qb.DocType("Raven Channel Member")
 	channel = frappe.qb.DocType("Raven Channel")
@@ -591,6 +595,8 @@ def search_links(
 	`providers` is a JSON list of provider names (the child rows carry the
 	provider, precomputed at message save).
 	"""
+	# //// Neoffice — same reason as get_search_result: a raw query, so the role has to be asked here. To remove if upstream fixes it.
+	frappe.only_for("Raven User")
 
 	user = frappe.session.user
 
