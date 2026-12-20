@@ -1,0 +1,26 @@
+//// Neoffice — added file (no upstream equivalent)
+// How the shell's search field and Raven's own keys share the work (20.12.2026, « one bar »): the cockpit opens the desk's
+// answering bar by itself, from its field and from ⌘G, so the shell passes it no `onSearch` (a callback would hand the field
+// back to Raven's palette), and Raven's own global ⌘G, which jumped to the search page, stands down: two things must not
+// happen on one key. ⌘K and the palette's own ⌘G (typed text carried to the search page) stay.
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+const source = (file: string) => readFileSync(path.resolve(__dirname, file), 'utf8')
+
+describe('the shell search field and the keys of Raven', () => {
+    it('leaves the field to the cockpit, which opens the bar', () => {
+        const shell = source('./NeoCockpitShell.tsx')
+        expect(shell).not.toMatch(/onSearch\s*=\s*\{/)
+        expect(shell).toContain('<RavenShellGroup />')
+    })
+
+    it('has no global ⌘G that jumps to the search page, beside the cockpit ⌘G that opens the bar', () => {
+        const menu = source('../features/cmdk/CommandMenu.tsx')
+        expect(menu).not.toContain("navigate('/search')")
+        // the palette keeps its ⌘K and its own ⌘G (the typed text goes with you to the search page)
+        expect(menu).toContain("useHotkeys('mod+k'")
+        expect(menu).toContain('useHotkeys(\'mod+g\', goToSearchPage')
+    })
+})

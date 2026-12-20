@@ -5,7 +5,7 @@ import _ from '@lib/translate'
 import { defaultFilter } from 'cmdk'
 import React, { useLayoutEffect, useRef, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
-import { useNavigate } from 'react-router-dom'
+//// Neoffice - no useNavigate import: its only user was the global ⌘G removed below (20.12.2026).
 import { ArrowDownIcon, ArrowUpIcon, CornerDownLeftIcon, TextSearch } from 'lucide-react'
 import { Kbd, KbdGroup } from '@components/ui/kbd'
 import { KeyboardMetaKeyIcon } from '@components/ui/keyboard-keys'
@@ -45,7 +45,7 @@ const PALETTE_OVERRIDES = [
 const CommandMenu = () => {
     const [open, setOpen] = useAtom(commandMenuOpenAtom)
     const isMobile = useIsMobile()
-    const navigate = useNavigate()
+    //// Neoffice - no `navigate` here: the global ⌘G that used it is removed below (20.12.2026).
 
     useHotkeys('mod+k', () => setOpen((open) => !open), {
         preventDefault: true,
@@ -53,19 +53,10 @@ const CommandMenu = () => {
         enableOnContentEditable: true,
     })
 
-    // ⌘G opens the search page from anywhere (the browser's find-next default
-    // is preventable, unlike ⌘T/⌘W). When the palette is OPEN, its own ⌘G
-    // handler (in CommandPalette) navigates instead, carrying the typed query
-    // — this one stands down so a single press doesn't navigate twice.
-    useHotkeys('mod+g', () => {
-        if (open) return
-        navigate('/search')
-    }, {
-        preventDefault: true,
-        enableOnFormTags: true,
-        enableOnContentEditable: true,
-    }, [open, navigate])
-
+    //// Neoffice - upstream binds a global ⌘G that jumps to the search page. In Neoffice ⌘G is the key of the shell's one search bar
+    //// (the cockpit opens it), and the bar carries two lines that lead to the search of messages (« In Raven »): with both, one
+    //// press opened the bar AND left the page. Removed on 20.12.2026; the palette's own ⌘G below (typed text carried to the
+    //// search page) stays. To restore if the shell stops binding ⌘G.
     if (isMobile) {
         return (
             <Drawer open={open} onOpenChange={setOpen}>
