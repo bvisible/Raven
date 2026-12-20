@@ -3,7 +3,8 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@componen
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@components/ui/command'
 import _ from '@lib/translate'
 import { defaultFilter } from 'cmdk'
-import React, { useLayoutEffect, useRef, useState } from 'react'
+//// Neoffice - useEffect added to this import: the palette's ⌘G listener below (20.12.2026).
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 //// Neoffice - no useNavigate import: its only user was the global ⌘G removed below (20.12.2026).
 import { ArrowDownIcon, ArrowUpIcon, CornerDownLeftIcon, TextSearch } from 'lucide-react'
@@ -148,13 +149,20 @@ const CommandPalette = ({ inDrawer = false }: { inDrawer?: boolean }) => {
     }
 
     // ⌘G with the palette open: the keyboard mirror of the primary search row —
-    // whatever is typed goes with you to the search page, same scope rules. The
-    // global ⌘G in CommandMenu stands down while the palette is open.
-    useHotkeys('mod+g', goToSearchPage, {
-        preventDefault: true,
-        enableOnFormTags: true,
-        enableOnContentEditable: true,
-    }, [text, channelID, channel, dmChannel, isDMRoute])
+    // whatever is typed goes with you to the search page, same scope rules.
+    //// Neoffice - upstream bound this with a `useHotkeys` hook on mod+g. The cockpit's own ⌘G (it opens the desk's search bar)
+    //// listens on the document too, and it registered first, so on the same key press the bar opened over the search page. The palette's
+    //// ⌘G now listens in the capture phase and stops the event, so only one of the two acts (20.12.2026). Restore the hook if the shell stops binding ⌘G.
+    useEffect(() => {
+        const onKey = (event: KeyboardEvent) => {
+            if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'g') return
+            event.preventDefault()
+            event.stopImmediatePropagation()
+            goToSearchPage()
+        }
+        document.addEventListener('keydown', onKey, true)
+        return () => document.removeEventListener('keydown', onKey, true)
+    })
 
     return (
         <Command

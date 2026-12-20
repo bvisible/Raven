@@ -19,8 +19,15 @@ describe('the shell search field and the keys of Raven', () => {
     it('has no global ⌘G that jumps to the search page, beside the cockpit ⌘G that opens the bar', () => {
         const menu = source('../features/cmdk/CommandMenu.tsx')
         expect(menu).not.toContain("navigate('/search')")
-        // the palette keeps its ⌘K and its own ⌘G (the typed text goes with you to the search page)
+        // the palette keeps its ⌘K
         expect(menu).toContain("useHotkeys('mod+k'")
-        expect(menu).toContain('useHotkeys(\'mod+g\', goToSearchPage')
+    })
+
+    it('keeps the palette\'s own ⌘G (typed text goes to the search page) from also opening the bar', () => {
+        const menu = source('../features/cmdk/CommandMenu.tsx')
+        // the cockpit's ⌘G listens on the document in the bubbling phase: the palette's one stops the event first (capture phase)
+        expect(menu).toContain("document.addEventListener('keydown', onKey, true)")
+        expect(menu).toContain('stopImmediatePropagation()')
+        expect(menu).not.toContain("useHotkeys('mod+g'")
     })
 })
