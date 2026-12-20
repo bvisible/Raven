@@ -14,10 +14,10 @@ import { ravenGroup, type GroupChannel, type GroupDM, type GroupSnapshot, type G
 export function RavenShellGroup() {
 	const { pathname } = useLocation()
 	const navigate = useNavigate()
-	const { openDM } = useCreateDM()
+	const { createDM } = useCreateDM()
 	// the group is made once; what changes (the address, the ways to go) is read through this box when the person types
-	const live = useRef({ pathname, navigate, openDM })
-	live.current = { pathname, navigate, openDM }
+	const live = useRef({ pathname, navigate, openDM: createDM })
+	live.current = { pathname, navigate, openDM: createDM }
 
 	useEffect(
 		() =>

@@ -49,12 +49,12 @@ describe('the group « In Raven »', () => {
         expect(titles[0]).toBe('projet-com')
         expect(rows[0].sub).toBe('Synk')
         expect(rows[0].doctype).toBe('Raven Channel')
-        expect(titles.at(-1)).toBe('Search for projet-com')
+        expect(titles[titles.length - 1]).toBe('Search for projet-com')
         expect(rows.every((row) => row.id)).toBe(true)
         expect(new Set(rows.map((row) => row.id)).size).toBe(rows.length)
 
         rows[0].run()
-        rows.at(-1)!.run()
+        rows[rows.length - 1].run()
         expect(went).toEqual(['/Synk/Raven-projet-com', '/search?q=projet-com'])
         expect(opened).toEqual([])
     })
@@ -112,7 +112,7 @@ describe('the group « In Raven »', () => {
     it('sends the typed text encoded', async () => {
         const { group, went } = setup({ pathname: '/home' })
         const rows = await group.search('a&b c')
-        rows.at(-1)!.run()
+        rows[rows.length - 1].run()
         // the palette's own line writes the query with URLSearchParams (a space is « + »), as the search page reads it
         expect(went).toEqual(['/search?q=a%26b+c'])
     })
