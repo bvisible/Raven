@@ -10,10 +10,16 @@ import { describe, expect, it } from 'vitest'
 const source = (file: string) => readFileSync(path.resolve(__dirname, file), 'utf8')
 
 describe('the shell search field and the keys of Raven', () => {
-    it('leaves the field to the cockpit, which opens the bar', () => {
+    it('leaves the field to the cockpit, which opens the bar, for an account that has the bar', () => {
         const shell = source('./NeoCockpitShell.tsx')
         expect(shell).not.toMatch(/onSearch\s*=\s*\{/)
         expect(shell).toContain('<RavenShellGroup />')
+    })
+
+    it('hands the field back to the palette for an account that has no bar, never leaving it dead', () => {
+        const shell = source('./NeoCockpitShell.tsx')
+        expect(shell).toContain('hasShellBar()')
+        expect(shell).toMatch(/onSearch:\s*\(\)\s*=>\s*openCommandMenu\(true\)/)
     })
 
     it('has no global ⌘G that jumps to the search page, beside the cockpit ⌘G that opens the bar', () => {

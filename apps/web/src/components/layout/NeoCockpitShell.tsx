@@ -2,11 +2,16 @@
 //// Replaces the v2 `components/layout/frappe/FrappeLayout.tsx`, which upstream deleted with the
 //// whole `frontend/` folder at v3.0.0 (ac601a48f:frontend/src/components/layout/frappe/).
 import type { ReactNode } from 'react'
+import { useSetAtom } from 'jotai'
 import { NeoCockpit } from '@neoffice/frappe-sidebar-react'
+import { commandMenuOpenAtom } from '@components/features/cmdk/atoms'
 import { useFrappeThemeBridge } from './useFrappeThemeBridge'
 //// Neoffice - the shell's search field is the desk's answering bar (20.12.2026, « one bar »), with the group « In Raven » that gives it
 //// the channels, the people and the search of messages that the palette's field found. The palette stays on ⌘K.
 import { RavenShellGroup } from './RavenShellGroup'
+//// Neoffice - an account that has no bar (a web account holding only Raven's role: nora refuses it the bar's files) keeps Raven's palette
+//// on the field, as before the bar: without a callback its field opened nothing, and Enter sent it to /app/search (403).
+import { hasShellBar } from './shellBar'
 
 /**
  * NeoCockpitShell — the Neoffice chrome around the Raven SPA.
@@ -31,11 +36,21 @@ import { RavenShellGroup } from './RavenShellGroup'
  * What Raven's own palette found for that field (its channels, its people, the lines that lead to the search of messages) comes
  * to the bar as the group « In Raven » (RavenShellGroup). The palette itself stays on ⌘K, with its places, settings and commands.
  * Raven's duplicate magnifier stays out of its rail (PrimarySidebar): the cockpit's field is the one entry.
+ * Exception: an account that is offered no bar (hasShellBar() is false) gets `onSearch` back, which opens the palette, so that its
+ * field is never dead; for that account ⌘G opens the palette too.
  */
 export function NeoCockpitShell({ children }: { children: ReactNode }) {
 	//// Neoffice - the panel must follow the theme of the desk around it, and mirror it onto
 	//// <html data-theme>, which is what the injected chrome stylesheets read.
 	useFrappeThemeBridge(true)
+
+	const openCommandMenu = useSetAtom(commandMenuOpenAtom)
+	const searchProps = hasShellBar()
+		? {}
+		: {
+				onSearch: () => openCommandMenu(true),
+				searchKbd: navigator.platform.toLowerCase().includes('mac') ? '⌘K' : 'Ctrl K',
+			}
 
 	return (
 		<>
@@ -45,6 +60,7 @@ export function NeoCockpitShell({ children }: { children: ReactNode }) {
 				env='spa'
 				tabApp='raven'
 				homeUrl='/app/home'
+				{...searchProps}
 			>
 				{children}
 			</NeoCockpit>

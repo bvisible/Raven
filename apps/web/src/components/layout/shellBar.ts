@@ -23,3 +23,12 @@ export function whenShellBar(callback: (bar: ShellBar) => void): () => void {
 	document.addEventListener(READY_EVENT, onReady, { once: true })
 	return () => document.removeEventListener(READY_EVENT, onReady)
 }
+
+/**
+ * True when this account is offered the desk's answering bar: a desk account (System User). A web account that only holds Raven's
+ * role is refused the bar's files by nora, so its search field must keep Raven's palette, or it would do nothing at all.
+ */
+export function hasShellBar(): boolean {
+	const user = (window as Window & { frappe?: { boot?: { user?: { user_type?: string } } } }).frappe?.boot?.user
+	return user?.user_type === 'System User'
+}
