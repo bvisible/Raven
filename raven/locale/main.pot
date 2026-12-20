@@ -9768,3 +9768,6 @@ msgstr ""
 msgid "⏰ Reminder"
 msgstr ""
 
+#: apps/web/src/components/layout/RavenShellGroup.tsx:38
+msgid "In Raven"
+msgstr ""

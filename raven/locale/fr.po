@@ -9737,3 +9737,7 @@ msgstr "Votre essai se termine demain"
 #: apps/web/src/components/channel-sidebar/TrialCard.tsx:41
 msgid "Your trial has ended"
 msgstr "Votre essai est terminé"
+
+#: apps/web/src/components/layout/RavenShellGroup.tsx:38
+msgid "In Raven"
+msgstr "Dans Raven"

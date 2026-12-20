@@ -6,6 +6,10 @@ import { useSetAtom } from 'jotai'
 import { NeoCockpit } from '@neoffice/frappe-sidebar-react'
 import { commandMenuOpenAtom } from '@components/features/cmdk/atoms'
 import { useFrappeThemeBridge } from './useFrappeThemeBridge'
+//// Neoffice - the shell's search field is the desk's answering bar (20.12.2026, « one bar »), with the group « In Raven » that gives it
+//// what the palette's field found; Raven's palette stays on its own keys and answers when the bar does not open.
+import { openSearchBar } from './shellBar'
+import { RavenShellGroup } from './RavenShellGroup'
 
 /**
  * NeoCockpitShell — the Neoffice chrome around the Raven SPA.
@@ -39,19 +43,24 @@ export function NeoCockpitShell({ children }: { children: ReactNode }) {
 	//// Neoffice - one search bar for both: the cockpit's field opens Raven's command palette,
 	//// the same overlay its own magnifier opened. `searchKbd` shows the shortcut Raven actually
 	//// binds for it, so the hint does not promise a key that does something else.
+	//// Neoffice - since 20.12.2026 the field opens the desk's answering bar first (with Raven's channels, people and the search of
+	//// messages in it: RavenShellGroup); the palette opens when the bar does not. ⌘K is still the palette's.
 	const openCommandMenu = useSetAtom(commandMenuOpenAtom)
 
 	return (
-		//// Neoffice - tabApp: the browser tab takes the brand's Synk icon from the theme (#1316).
-		<NeoCockpit
-			env='spa'
-			tabApp='raven'
-			homeUrl='/app/home'
-			onSearch={() => openCommandMenu(true)}
-			searchKbd={navigator.platform.toLowerCase().includes('mac') ? '⌘K' : 'Ctrl K'}
-		>
-			{children}
-		</NeoCockpit>
+		<>
+			<RavenShellGroup />
+			{/* //// Neoffice - tabApp: the browser tab takes the brand's Synk icon from the theme (#1316). */}
+			<NeoCockpit
+				env='spa'
+				tabApp='raven'
+				homeUrl='/app/home'
+				onSearch={() => openSearchBar(() => openCommandMenu(true))}
+				searchKbd={navigator.platform.toLowerCase().includes('mac') ? '⌘K' : 'Ctrl K'}
+			>
+				{children}
+			</NeoCockpit>
+		</>
 	)
 }
 
