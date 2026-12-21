@@ -691,6 +691,13 @@ def get_timeline_message_content(doctype: str, docname: str | int):
 	access to its channel, the same rule search uses. For a thread message,
 	the thread's parent channel decides.
 	"""
+	# //// Neoffice — the role was never asked here: the timeline reads Raven Message with a raw query, so the role permissions of the
+	# //// doctype never applied, and a desk account that belonged to a workspace received the text of the messages linked to a
+	# //// document it could read without holding the Raven User role (same cause as get_channel_list). Empty, not an error: this
+	# //// runs on every form load. To remove if upstream asks for the role here.
+	if "Raven User" not in frappe.get_roles():
+		return []
+
 	# Empty, not an error: this runs on every form load.
 	if not frappe.has_permission(doctype=doctype, ptype="read", doc=docname):
 		return []

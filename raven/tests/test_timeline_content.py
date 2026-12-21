@@ -23,6 +23,8 @@ class TestTimelineContent(IntegrationTestCase):
 		workspace = frappe.get_doc(
 			{"doctype": "Raven Workspace", "workspace_name": "Timeline Workspace", "type": "Public"}
 		).insert()
+		# //// Neoffice — kept so that the test of the account without the Raven User role can join this workspace.
+		self.workspace = workspace
 		frappe.get_doc(
 			{"doctype": "Raven Workspace Member", "user": "test1@example.com", "workspace": workspace.name}
 		).insert(ignore_permissions=True)
@@ -82,3 +84,25 @@ class TestTimelineContent(IntegrationTestCase):
 		# test1 can read the channel, but not the document.
 		frappe.set_user("test1@example.com")
 		self.assertEqual(self.timeline_message_ids(can_read_document=False), set())
+
+	def test_a_desk_account_without_the_raven_role_sees_nothing(self):
+		# //// Neoffice — the timeline reads Raven Message with a raw query, so the role permissions of the doctype never applied:
+		# //// a desk account that belonged to the workspace and could read the document received the text of the linked messages
+		# //// without holding the Raven User role. Empty and no error: this runs on every form load.
+		# setUp leaves the workspace owner in session, who may not write a User
+		frappe.set_user("Administrator")
+		frappe.get_doc("User", "test2@example.com").remove_roles("Raven Admin", "Raven User")
+		frappe.clear_cache()
+		self.assertNotIn("Raven User", frappe.get_roles("test2@example.com"))
+		frappe.get_doc(
+			{
+				"doctype": "Raven Workspace Member",
+				"user": "test2@example.com",
+				"workspace": self.workspace.name,
+			}
+		).insert(ignore_permissions=True)
+		frappe.clear_cache()
+
+		frappe.set_user("test2@example.com")
+		with patch("frappe.has_permission", return_value=True):
+			self.assertEqual(get_timeline_message_content("ToDo", self.todo.name), [])
