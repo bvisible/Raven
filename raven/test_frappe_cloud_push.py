@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, patch
 import frappe
 import jwt
 import requests
+from frappe.cache_manager import clear_defaults_cache  # //// Neoffice — see setUp
 from frappe.tests import IntegrationTestCase
 from redis.exceptions import ConnectionError as RedisConnectionError
 
@@ -48,6 +49,9 @@ class TestSetupPush(IntegrationTestCase):
 		self.addCleanup(clear_attempts)
 		clear_attempts()
 		frappe.db.set_default(REGISTERED_HOST_KEY, None)
+		# //// Neoffice — added: the host a test before this one saved is rolled back in the database and stays in the
+		# //// cache, and Frappe 16 leaves the cache alone when there is no row to clear.
+		clear_defaults_cache()
 		settings = frappe.get_single("Raven Settings")
 		settings.push_notification_service = "Raven"
 		settings.push_notification_server_url = None
