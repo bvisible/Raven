@@ -22,6 +22,8 @@ import {
     Trash2,
     ListXIcon,
     ZapIcon,
+    //// Neoffice — the icon of « Give a task » (see giveATask below)
+    ListChecks,
 } from "lucide-react"
 import { editingMessageAtom, messageDialogAtom, replyToMessageAtom } from "@utils/channelAtoms"
 import { focusComposer } from "@components/features/ChatInput/composerFocus"
@@ -45,6 +47,16 @@ import { formatDateTimeLabel, getReminderPresets, toServerDatetime } from "@lib/
 import { canManageChannel } from "@lib/permissions"
 
 export type { MessageAction }
+
+//// Neoffice — a message becomes a task between colleagues (neoffice_theme `tasks`, 22.12.2026). The shared menu loads the
+//// drawer of the tasks (`window.neoTasks`) for a desk account and nobody else: without it the action is not offered.
+type TasksDoor = { hand: (about: { doctype: string; name: string }, more?: { text?: string }) => void }
+const tasksDoor = () => (window as unknown as { neoTasks?: TasksDoor }).neoTasks
+const giveATask = (message: Message) =>
+    tasksDoor()?.hand(
+        { doctype: "Raven Message", name: message.name },
+        { text: toPlainText(message.content ?? message.text ?? "").trim().slice(0, 300) },
+    )
 
 /** Strips rich-text markup so "Copy" puts plain text on the clipboard. */
 const toPlainText = (html: string): string => {
@@ -246,6 +258,15 @@ export const useMessageActions = (
                 label: _("Forward"),
                 icon: Forward,
                 onSelect: () => setDialog({ type: "forward", message }),
+            })
+        }
+        //// Neoffice — « Give a task », beside « Forward »: both hand the message on to someone.
+        if (message.message_type !== "System" && onServer && tasksDoor()) {
+            clipboard.push({
+                id: "give-a-task",
+                label: _("Give a task"),
+                icon: ListChecks,
+                onSelect: () => giveATask(message),
             })
         }
         if (message.text || message.content) {

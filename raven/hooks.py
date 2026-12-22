@@ -320,6 +320,13 @@ has_permission = {
 	"Raven Workspace": "raven.permissions.workspace_has_permission",
 }
 
+# //// Neoffice — how a conversation and a message are named on a task between colleagues (neoffice_theme `tasks`): see
+# //// raven/neo_tasks.py. Nothing reads this hook on a site without the theme.
+neo_task_places = {
+	"Raven Channel": "raven.neo_tasks.channels",
+	"Raven Message": "raven.neo_tasks.messages",
+}
+
 on_session_creation = "raven.api.user_availability.set_user_active"
 
 # The bundled native app runs from its own origins; allow them on API calls without site config.
