@@ -5,7 +5,6 @@
 Populates the context with:
   - boot               -> window.frappe.boot for FrappeSidebar/Navbar + frappe-react-sdk
   - csrf_token         -> for POST calls to /api/method/*
-  - desk_css_url       -> hashed asset `desk.bundle.css` (Frappe core)
   - neoffice_theme_css_url -> `neoffice-theme.css` (theme shell)
   - PWA metadata       -> kept from the original Raven controller (icons,
                           splash screens, app_name, preload_links).
@@ -29,9 +28,9 @@ SCRIPT_TAG_PATTERN = re.compile(r"\<script[^<]*\</script\>")
 CLOSING_SCRIPT_TAG_PATTERN = re.compile(r"</script\>")
 
 
-# //// Neoffice - Frappe Shell Native (1c1c81edc, 2026-05-11 "feat(frappe-shell): integrate native Frappe sidebar+navbar in /raven"): resolves desk.bundle.css and
-# //// neoffice-theme.css to their hashed URLs, so the embedded chrome is styled without loading
-# //// desk.bundle.js (whose boot sequence fights the SPA's).
+# //// Neoffice - Frappe Shell Native (1c1c81edc, 2026-05-11 "feat(frappe-shell): integrate native Frappe sidebar+navbar in /raven"): resolves
+# //// neoffice-theme.css to its hashed URL, so the chrome around Raven is styled. The desk's own sheet is not loaded
+# //// (22.12.2026): its utility classes win over Raven's of the same name (see apps/web/index.html).
 def _get_asset_url(asset_path: str) -> str:
 	"""Resolve `<bundle>.bundle.css|js` to its hashed URL via Frappe's assets map.
 
@@ -81,7 +80,7 @@ def get_context(context):
 	boot_json = json.dumps(boot_json)
 
 	context.update(
-		# //// Neoffice - Frappe Shell Native (1c1c81edc, 2026-05-11 "feat(frappe-shell): integrate native Frappe sidebar+navbar in /raven"): the two CSS URLs are added to the
+		# //// Neoffice - Frappe Shell Native (1c1c81edc, 2026-05-11 "feat(frappe-shell): integrate native Frappe sidebar+navbar in /raven"): the chrome's CSS URL is added to the
 		# //// template context here.
 		{
 			"build_version": frappe.utils.get_build_version(),
@@ -90,10 +89,7 @@ def get_context(context):
 		}
 	)
 
-	# Frappe Desk CSS bundles for the embedded shell. Loading the CSS is enough
-	# to render the navbar/sidebar markup correctly; we do NOT load
-	# desk.bundle.js (timing + dependency hell with billing/nora).
-	context["desk_css_url"] = _get_asset_url("desk.bundle.css")
+	# //// Neoffice - the look of the chrome around Raven. Neither desk.bundle.js nor desk.bundle.css is loaded.
 	context["neoffice_theme_css_url"] = (
 		_get_asset_url("neoffice-theme.css") or "/assets/neoffice_theme/css/neoffice-theme.css"
 	)

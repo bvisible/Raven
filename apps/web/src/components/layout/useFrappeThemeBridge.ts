@@ -51,8 +51,8 @@ function readUrlTheme(): Resolved | null {
  *    Frappe's theme on mount and whenever the HOST changes it — not on every tick, so a user who
  *    picks a theme in Raven's own Appearance panel keeps it until the desk moves.
  *
- * 2. **Mirror onto `<html data-theme>`.** Upstream toggles the `light`/`dark` CLASS. The two
- *    stylesheets `raven.py` injects for the chrome — `desk.bundle.css` and `neoffice-theme.css` —
+ * 2. **Mirror onto `<html data-theme>`.** Upstream toggles the `light`/`dark` CLASS. The
+ *    stylesheets of the chrome (`neoffice-theme.css`, which `raven.py` names, and the cockpit's)
  *    key off the ATTRIBUTE instead, so without this the rail stays light under a dark Raven.
  *
  * The 1 s poll is not laziness: `storage` only fires in OTHER tabs, and the desk writing the key

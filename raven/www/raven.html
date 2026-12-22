@@ -219,15 +219,31 @@
   <!-- {{ preload_links }} -->
   <!-- //// Neoffice - Frappe Shell Native (1c1c81edc, 2026-05-11 "feat(frappe-shell): integrate native Frappe sidebar+navbar in /raven").
        //// This template is the SOURCE of raven/www/raven.html (copied post-build by yarn
-       //// copy-html-entry) - edit here, never there. It loads desk.bundle.css + neoffice-theme.css so
-       //// the embedded Frappe sidebar/navbar have their styles, WITHOUT loading desk.bundle.js (its
-       //// boot sequence fights ours). The .collapse override below undoes Tailwind's
-       //// `visibility: collapse`, which hides Bootstrap 4's .navbar-collapse that Frappe still uses. -->
-
-  <!-- Frappe Shell Native: desk CSS + neoffice_theme CSS for embedded sidebar/navbar.
-       We do NOT load desk.bundle.js (timing + dependency hell with billing/nora). -->
-  {% if desk_css_url %}<link rel="stylesheet" href="{{ desk_css_url }}" />{% endif %}
+       //// copy-html-entry) - edit here, never there. It loads neoffice-theme.css, the look of the chrome
+       //// around Raven. The .collapse override below undoes Tailwind's `visibility: collapse`, which hides
+       //// Bootstrap 4's .navbar-collapse. -->
   <link rel="stylesheet" href="{{ neoffice_theme_css_url }}" />
+
+  <!-- //// Neoffice - the desk's own sheet (desk.bundle.css) is NOT loaded, since 22.12.2026: it dressed the desk's sidebar and
+       //// navbar, which the cockpit replaced, and it carries utility classes of the same names as Raven's (.flex, .border and
+       //// .rounded on Frappe 15; also .grid, .relative, .flex-1, .flex-col… on Frappe 16). They stand outside any CSS layer, so
+       //// they win over Raven's, which Tailwind puts in one: `md:hidden`, `max-md:hidden`, `md:flex` lost to a plain `.flex`. On
+       //// Frappe 16 a computer drew Raven's page unusable; on Frappe 15 a computer showed the phone's back arrow instead of the
+       //// channel's menu, and a phone opened Raven on an empty page.
+       //// Below, what the chrome still inherited from that sheet: the text of the page, and the weights that the answering
+       //// bar's sheet reads (search_model.css). -->
+  <style>
+    body {
+      font-size: 0.875rem;
+      font-weight: 420;
+      line-height: 1.5;
+      letter-spacing: 0.02em;
+      --weight-regular: 420;
+      --weight-medium: 500;
+      --weight-semibold: 600;
+      --weight-bold: 700;
+    }
+  </style>
 
 
   <style>header.navbar .navbar-collapse,header.navbar .navbar-collapse *{visibility:visible!important}header.navbar .navbar-collapse{display:flex}.body-sidebar .collapse-sidebar-link,.body-sidebar [class*=collapse],.body-sidebar-container [class*=collapse]:not(.app-switcher-menu){visibility:visible!important}.body-sidebar-container:not(.expanded) .body-sidebar{z-index:1031;position:absolute}.body-sidebar-container:not(.expanded) .body-sidebar-placeholder{width:50px;display:flex}.body-sidebar-container:not(.expanded) .body-sidebar{transition:width .18s ease-out,box-shadow .18s ease-out}.body-sidebar-container:not(.expanded) .body-sidebar .sidebar-item-label{white-space:nowrap;text-overflow:ellipsis;opacity:0;flex:1;min-width:0;transition:opacity .15s ease-out;overflow:hidden}.body-sidebar-container.hover-expanded .body-sidebar{width:var(--left-sidebar-width,220px);box-shadow:var(--shadow-lg)}.body-sidebar-container.hover-expanded .body-sidebar .sidebar-item-label{opacity:1;align-items:center;display:flex}.body-sidebar-container.hover-expanded .body-sidebar .standard-sidebar-label{display:block}.body-sidebar-container.hover-expanded .body-sidebar .modules-section{display:flex}.body-sidebar-container.hover-expanded .body-sidebar .body-sidebar-top,.body-sidebar-container.hover-expanded .body-sidebar .sidebar-item-container{width:100%}.body-sidebar-container.hover-expanded .body-sidebar .sidebar-item-control{display:block}.body-sidebar-container.hover-expanded .body-sidebar .sidebar-items{width:100%;padding:0}.body-sidebar-container.hover-expanded .body-sidebar .collapse-sidebar-link{visibility:visible}.body-sidebar-container.hover-expanded .body-sidebar .body-sidebar-bottom{width:100%}.body-sidebar-container.hover-expanded .body-sidebar .app-switcher-dropdown{width:100%;padding:3px;left:0}.body-sidebar-container.hover-expanded .body-sidebar .app-title{display:block!important}.body-sidebar-container.hover-expanded .body-sidebar .sidebar-item-label,.body-sidebar-container.hover-expanded .body-sidebar .standard-sidebar-label,.body-sidebar-container.hover-expanded .body-sidebar .modules-section,.body-sidebar-container.hover-expanded .body-sidebar .app-title-subtitle{animation:.26s ease-out 80ms both sidebar-content-appear}@keyframes sidebar-content-appear{0%{opacity:0;transform:translate(-4px)}to{opacity:1;transform:translate(0)}}.app-switcher-menu.hidden{display:none}.app-switcher-menu.show{background:var(--fg-color,#fff);border:1px solid var(--border-color,#e5e7eb);box-shadow:var(--shadow-lg,0 10px 15px -3px rgba(0,0,0,.1));z-index:1040;border-radius:6px;min-width:200px;max-height:60vh;padding:4px;display:block;position:absolute;top:56px;left:8px;overflow-y:auto}.main-section{background:var(--fg-color,white)}.main-section>.navbar-wrapper,header.navbar{background:var(--navbar-bg,var(--fg-color,white));position:relative}header.navbar:before{content:"";background:radial-gradient(circle at bottom right, transparent 16px, var(--navbar-bg,var(--fg-color,white)) 16px);pointer-events:none;z-index:1;width:16px;height:16px;position:absolute;bottom:-16px;left:0}.body-sidebar{background:var(--fg-color,white)}body{background:var(--bg-color,#f5f3f0)!important;display:block!important}@supports (color:lab(0% 0 0)){body{background:var(--bg-color,lab(95.9547% .282526 1.88147))!important}}main.main-section{background:0 0!important}.page-content{flex-direction:column;min-height:calc(100vh - 50px);display:flex;padding:0!important}.frappe-desk-root{background:var(--bg-color,#f5f3f0)}@supports (color:lab(0% 0 0)){.frappe-desk-root{background:var(--bg-color,lab(95.9547% .282526 1.88147))}}#root{width:100%;min-height:100vh}</style>
