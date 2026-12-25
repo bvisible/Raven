@@ -2,6 +2,10 @@ import * as React from "react";
 //// Neoffice - import order only (an IDE "organize imports" pass), no behaviour change.
 import useGetChannel from "../../hooks/useGetChannel";
 import useGetUser from "../../hooks/useGetUser";
+//// Neoffice - what is unread, for the button of the header (neoffice-maintenance#1609).
+import useChannelList from "../../hooks/useChannelList";
+import useUnreadCount from "../../hooks/useUnreadCount";
+import { firstUnread } from "../../utils/unread";
 //// Neoffice - import order only, no behaviour change.
 import Avatar from "../common/Avatar";
 import ChannelIcon from "../common/ChannelIcon";
@@ -29,6 +33,23 @@ const Header = ({
     const toggleRaven = () => {
         closeChannel()
         toggle()
+    }
+
+    //// Neoffice - "N unread" was a text: it opens the first conversation with something unread, the next one when the
+    //// first is on screen (neoffice-maintenance#1609). A widget still folded unfolds on it.
+    const { channels, dm_channels } = useChannelList()
+    const { channels: counts } = useUnreadCount()
+    const openFirstUnread = () => {
+        setSelectedChannel(firstUnread(channels, dm_channels, counts, selectedChannel))
+        if (!isOpen) toggle()
+    }
+
+    //// Neoffice - the desk's page of notifications (neoffice_theme), without a second tab for them. A desk without the
+    //// theme has no such page: no button there.
+    const notificationsPage = frappe.boot?.page_info?.["neo-notifications"] ? "neo-notifications" : null
+    const openNotifications = () => {
+        if (isOpen) toggleRaven()
+        frappe.set_route(notificationsPage)
     }
 
     return <div className="raven-header">
@@ -76,9 +97,14 @@ const Header = ({
             </div>
 
         }
-        <div>
+        {/* //// Neoffice - one line: the count, the notifications, the arrow (neoffice-maintenance#1609). */}
+        <div className="raven-header-actions">
             {/* //// Neoffice - translated: the count read "N unread" in English on a French desk. */}
-            {unreadMessageCount ? <span className="raven-unread-count">{__("{0} unread", [unreadMessageCount])}</span> : null}
+            {unreadMessageCount ? <button className="raven-unread-count" onClick={openFirstUnread}>{__("{0} unread", [unreadMessageCount])}</button> : null}
+            {/* //// Neoffice - Lucide's bell, the one of the cockpit's menu (neoffice-maintenance#1609). */}
+            {notificationsPage ? <button className="btn btn-md back-button raven-notifications" onClick={openNotifications} title={__("Notifications")} aria-label={__("Notifications")}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="-3 -3 30 30" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg>
+            </button> : null}
             <button className="btn btn-md back-button" onClick={toggleRaven}>
                 {isOpen ?
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="m16.192 6.344-4.243 4.242-4.242-4.242-1.414 1.414L10.535 12l-4.242 4.242 1.414 1.414 4.242-4.242 4.243 4.242 1.414-1.414L13.364 12l4.242-4.242z"></path></svg>

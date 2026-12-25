@@ -30,13 +30,4 @@ const useUnreadCount = () => {
   };
 };
 
-export const useChannelUnreadCount = (channelID) => {
-  const data = useUnreadCount();
-
-  return (
-    data?.channels?.find((channel) => channel.name === channelID)
-      ?.unread_count ?? 0
-  );
-};
-
 export default useUnreadCount;

@@ -4,19 +4,32 @@ import useChannelList from '../../hooks/useChannelList'
 import useGetUser from '../../hooks/useGetUser'
 import Avatar from '../common/Avatar'
 import ChannelIcon from '../common/ChannelIcon'
-import { useChannelUnreadCount } from '../../hooks/useUnreadCount'
+import useUnreadCount from '../../hooks/useUnreadCount'
+import { unreadFirst } from '../../utils/unread'
 
 const ChannelList = ({ onSelectChannel }) => {
 
     const { isLoading, channels, dm_channels } = useChannelList()
+    const { channels: counts } = useUnreadCount()
+
+    // What is unread comes first, its name in bold: the header says how many, the list says where, without scrolling
+    // (neoffice-maintenance#1609).
+    const rows = unreadFirst(channels, dm_channels, counts)
+
+    const item = ({ channel, count }) => {
+        const Item = channel.is_direct_message ? DMChannelListItem : ChannelListItem
+        return <Item key={channel.name} channel={channel} count={count} onClick={() => onSelectChannel(channel.name)} />
+    }
 
     return (
         <div className="raven-channel-list">
             {isLoading && <SkeletonLoader />}
-            <h4>{__("Channels")}</h4>
-            {channels?.map(channel => <ChannelListItem key={channel.name} channel={channel} onClick={() => onSelectChannel(channel.name)} />)}
+            {rows.unread.length ? <h4>{__("Unread")}</h4> : null}
+            {rows.unread.map(item)}
+            <h4 style={rows.unread.length ? { paddingTop: '1rem' } : undefined}>{__("Channels")}</h4>
+            {rows.channels.map(item)}
             <h4 style={{ paddingTop: '1rem' }}>{__("Direct Messages")}</h4>
-            {dm_channels?.map(channel => <DMChannelListItem key={channel.name} channel={channel} onClick={() => onSelectChannel(channel.name)} />)}
+            {rows.dmChannels.map(item)}
         </div>
     )
 }
@@ -33,10 +46,9 @@ const SkeletonLoader = () => {
 
 }
 
-const ChannelListItem = ({ channel, onClick }) => {
+const ChannelListItem = ({ channel, count, onClick }) => {
 
-    const count = useChannelUnreadCount(channel.name)
-    return <button className="raven-channel-list-item" onClick={onClick}>
+    return <button className="raven-channel-list-item" data-unread={!!count} onClick={onClick}>
         <div className='channel-label'>
             <span className='raven-channel-icon'>
                 <ChannelIcon channelType={channel.channel_type} />
@@ -49,13 +61,11 @@ const ChannelListItem = ({ channel, onClick }) => {
     </button>
 }
 
-const DMChannelListItem = ({ channel, onClick }) => {
+const DMChannelListItem = ({ channel, count, onClick }) => {
 
     const user = useGetUser(channel.peer_user_id)
 
-    const count = useChannelUnreadCount(channel.name)
-
-    return <button className="raven-channel-list-item" onClick={onClick}>
+    return <button className="raven-channel-list-item" data-unread={!!count} onClick={onClick}>
         <div className='channel-label'>
             <Avatar user={user} />
             <span className="raven-channel-list-item__name">{user?.full_name}</span>

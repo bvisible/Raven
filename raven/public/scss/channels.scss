@@ -53,6 +53,13 @@
         width: 1.8rem;
     }
 
+    // The name of a conversation with something unread is the one in bold (neoffice-maintenance#1609): Cal Sans has a
+    // single weight, already bold, so the names that are read take the desk's own letters.
+    &[data-unread="false"] .raven-channel-list-item__name {
+        font-family: var(--font-stack);
+        font-weight: 400;
+    }
+
     .channel-unread-count {
         background-color: var(--red-avatar-bg);
         color: var(--red-avatar-color);

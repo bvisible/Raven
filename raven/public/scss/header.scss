@@ -94,6 +94,18 @@
     }
 }
 
+/* //// Neoffice - the count, the notifications and the arrow on one line (Header.jsx, neoffice-maintenance#1609). */
+.raven-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+
+    .raven-notifications svg {
+        fill: none;
+        stroke: var(--heading-color);
+    }
+}
+
 /* //// Neoffice - the app's icon and name in the header (Header.jsx), not upstream's Cal Sans wordmark: the name is
    //// longer, set in the desk's font, the icon beside it at the size of a menu icon. */
 .raven-logo {
@@ -123,6 +135,14 @@
     border-radius: var(--border-radius-sm);
     font-size: 0.7rem;
     font-weight: 700;
+    /* //// Neoffice - a button since neoffice-maintenance#1609: it opens the first conversation with something unread. */
+    border: none;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+        text-decoration: underline;
+    }
 }
 
 .raven-channel-header-name {
