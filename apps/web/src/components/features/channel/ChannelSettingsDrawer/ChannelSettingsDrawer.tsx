@@ -71,7 +71,9 @@ const ChannelSettingsDrawer = ({ peerUser }: ChannelSettingsDrawerProps) => {
                 instead of the panel scrolling. */}
             <Tabs value={drawerType} onValueChange={onTabChange} className="flex-1 min-h-0 px-3">
 
-                <TabsList variant="subtle" className="w-full shrink-0">
+                {/* //// Neoffice — `scrollable`: upstream squeezes the five tabs into the panel, and French words are
+                    //// wider. « Paramètres » began past the panel's edge, out of reach (neoffice-maintenance#1354). */}
+                <TabsList variant="subtle" scrollable className="w-full shrink-0">
                     <TabsTrigger value="files" className="w-full">{_('Files')}</TabsTrigger>
                     <TabsTrigger value="links" className="w-full">{_('Links')}</TabsTrigger>
                     <TabsTrigger value="threads" className="w-full">{_('Threads')}</TabsTrigger>

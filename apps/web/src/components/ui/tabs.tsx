@@ -121,6 +121,26 @@ function TabsList({
     }
   }, [variant])
 
+  // //// Neoffice — a row of tabs that scrolls shows the open one. Upstream leaves the row at its start, so a panel
+  // //// opened on its last tab (« Paramètres » from the channel's menu) hid the tab one stands on
+  // //// (neoffice-maintenance#1354).
+  React.useEffect(() => {
+    const list = listRef.current
+    if (!scrollable || !list) return
+    const show = () => {
+      const active = list.querySelector<HTMLElement>('[data-state="active"]')
+      if (!active) return
+      const room = list.getBoundingClientRect()
+      const tab = active.getBoundingClientRect()
+      if (tab.right > room.right) list.scrollLeft += tab.right - room.right
+      else if (tab.left < room.left) list.scrollLeft -= room.left - tab.left
+    }
+    show()
+    const states = new MutationObserver(show)
+    states.observe(list, { subtree: true, attributeFilter: ["data-state"] })
+    return () => states.disconnect()
+  }, [scrollable])
+
   const list = (
     <TabsPrimitive.List
       data-slot="tabs-list"

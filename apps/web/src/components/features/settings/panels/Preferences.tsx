@@ -158,7 +158,8 @@ const Preferences = () => {
                                     {_("Choose how to sort channels in the sidebar.")}
                                 </SettingsFormDescription>
                             </div>
-                            <div className="min-w-40 flex justify-end">
+                            {/* //// Neoffice — `shrink-0`: as for the Enter key below, a French choice was cut (neoffice-maintenance#1354). */}
+                            <div className="min-w-40 shrink-0 flex justify-end">
                                 <Select onValueChange={(value) => updateValue('sort_channels_by', value as "Alphabetical Order" | "Recent Activity" | "Unreads First")} value={myProfile?.sort_channels_by ? myProfile.sort_channels_by : "Recent Activity"}>
                                     <SelectTrigger id="sort_channels_by" className="min-w-32">
                                         <SelectValue placeholder={_("Select sort order")} />
@@ -234,7 +235,9 @@ const EnterKeyBehaviour = () => {
                 {enterKeyBehaviour === "send-message" ? _("Pressing Enter will immediately send your message. Use Shift+Enter to add a new line.") : _("Pressing Enter will add a new line. Use Ctrl / ⌘ + Enter to send your message.")}
             </SettingsFormDescription>
         </div>
-        <div className="min-w-40 flex justify-end">
+        {/* //// Neoffice — `shrink-0`: the text beside it squeezed the list, whose French choice read « Envoyer le messa »
+            //// (neoffice-maintenance#1354). */}
+        <div className="min-w-40 shrink-0 flex justify-end">
             <Select onValueChange={(value) => setEnterKeyBehaviour(value as "send-message" | "new-line")} value={enterKeyBehaviour}>
                 <SelectTrigger id="enterKeyBehaviour" className="min-w-32">
                     <SelectValue />

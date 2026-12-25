@@ -54,12 +54,16 @@ export const PrefRow = ({
     return (
         <Comp
             className={cn(
-                "flex items-center justify-between gap-6 py-3 transition-opacity",
+                // //// Neoffice — `flex-wrap`, and a label that keeps its words: beside the menu, the channel's panel is
+                // //// some 200px wide and upstream's row laid « Notifications push » over its own value. The value goes
+                // //// under the label when there is no room beside it (neoffice-maintenance#1354).
+                "flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3 transition-opacity",
                 asLabel && "select-none",
                 disabled && "opacity-50 pointer-events-none",
             )}
         >
-            <div className="flex min-w-0 flex-col gap-1">
+            {/* //// Neoffice — `min-w-32 flex-1`, upstream `min-w-0`: the label keeps its words, see above */}
+            <div className="flex min-w-32 flex-1 flex-col gap-1">
                 <span className="text-base text-ink-gray-8">{label}</span>
                 {description && <span className="text-sm leading-snug text-ink-gray-5">{description}</span>}
             </div>
