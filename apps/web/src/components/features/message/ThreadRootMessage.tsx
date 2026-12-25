@@ -86,7 +86,8 @@ export const ThreadRootMessage = ({ threadID, parentID }: { threadID: string; pa
 
     if (!message) return null
 
-    const authorName = author?.full_name || author?.name || _("User")
+    // //// Neoffice — the account's name before « User », as a message of a channel does (MessageRow, neoffice-maintenance#1354).
+    const authorName = author?.full_name || author?.name || message.owner || _("User")
 
     return (
         <div className="shrink-0 border-b border-outline-gray-1 px-4 py-2">

@@ -38,7 +38,9 @@ export const BaseThreadMessage = ({
                 </div>
                 <div className="flex-1 min-w-0">
                     <div className="font-medium text-content text-ink-gray-8 mb-1">
-                        {user?.full_name || user?.name || _("User")}
+                        {/* //// Neoffice — the account's name before « User », as a message of a channel does (MessageRow): the
+                            //// thread of an account with no profile here was signed « Utilisateur » (neoffice-maintenance#1354). */}
+                        {user?.full_name || user?.name || thread.owner || _("User")}
                     </div>
                     {/* Mentions are INERT on mobile (max-md pointer-events-none): the
                         whole row is one tap target, and a live mention double-fired —
