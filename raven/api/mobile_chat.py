@@ -128,6 +128,9 @@ def get_thread_messages(thread_id: str, limit: int = 50, offset: int = 0):
 	Returns:
 	    List of messages in chronological order
 	"""
+	# Belonging to the thread is not enough: the messages are read with get_all, so the role is asked here (as in raven/api/threads.py).
+	frappe.only_for("Raven User")
+
 	# Check if thread exists
 	if not frappe.db.exists("Raven Channel", thread_id):
 		return []  # Thread doesn't exist, return empty

@@ -469,6 +469,10 @@ def get_saved_messages(
 	match their PARENT channel (a thread channel is named after its root message).
 	"""
 
+	# //// Neoffice — the role is asked first: a raw query is not filtered by the role permissions of its doctypes (as in
+	# //// get_channel_list, raven_channel.py). To remove if upstream asks for the role here.
+	frappe.only_for("Raven User")
+
 	raven_message = frappe.qb.DocType("Raven Message")
 	raven_channel = frappe.qb.DocType("Raven Channel")
 	raven_channel_member = frappe.qb.DocType("Raven Channel Member")
@@ -542,6 +546,10 @@ def get_unread_count_for_channels():
 	"""
 	Fetch all channels where the user has unread messages > 0
 	"""
+
+	# //// Neoffice — the role is asked first: a raw query is not filtered by the role permissions of its doctypes (as in
+	# //// get_channel_list, raven_channel.py). To remove if upstream asks for the role here.
+	frappe.only_for("Raven User")
 
 	channel = frappe.qb.DocType("Raven Channel")
 	channel_member = frappe.qb.DocType("Raven Channel Member")

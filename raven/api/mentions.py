@@ -10,6 +10,10 @@ def get_mentions(limit: int = 10, start: int = 0):
 	Also update the last mention viewed date if the start is 0
 	"""
 
+	# //// Neoffice — the role is asked first: a raw query is not filtered by the role permissions of its doctypes (as in
+	# //// get_channel_list, raven_channel.py). To remove if upstream asks for the role here.
+	frappe.only_for("Raven User")
+
 	# Max number of mentions that we will return is 100
 	if start >= 100:
 		return []
@@ -77,6 +81,10 @@ def get_unread_mention_count():
 	"""
 	Get the number of mentions for the current user since the last mention viewed date
 	"""
+
+	# //// Neoffice — the role is asked first: a raw query is not filtered by the role permissions of its doctypes (as in
+	# //// get_channel_list, raven_channel.py). To remove if upstream asks for the role here.
+	frappe.only_for("Raven User")
 
 	last_mention_viewed_date = frappe.db.get_value(
 		"Raven User", {"user": frappe.session.user}, "last_mention_viewed_on"

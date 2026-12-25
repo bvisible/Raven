@@ -14,6 +14,10 @@ def get_notifications(
 	limit: max results (capped at 100)
 	start: offset for pagination
 	"""
+	# //// Neoffice — the role is asked first: a raw query is not filtered by the role permissions of its doctypes (as in
+	# //// get_channel_list, raven_channel.py). To remove if upstream asks for the role here.
+	frappe.only_for("Raven User")
+
 	limit = min(int(limit), 100)
 
 	if notification_type == "mention":
@@ -197,6 +201,10 @@ def get_unread_notification_message_ids():
 	naturally small (unread notifications), so ids cost barely more than the count did —
 	the reaction half of the old count already fetched these ids just to len() them.
 	"""
+	# //// Neoffice — the role is asked first: a raw query is not filtered by the role permissions of its doctypes (as in
+	# //// get_channel_list, raven_channel.py). To remove if upstream asks for the role here.
+	frappe.only_for("Raven User")
+
 	user = frappe.session.user
 	mention = frappe.qb.DocType("Raven Mention")
 	reaction = frappe.qb.DocType("Raven Message Reaction")

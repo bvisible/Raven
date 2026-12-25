@@ -63,6 +63,8 @@ def unread_by_channel():
 class TestUnreadCount(IntegrationTestCase):
 	def setUp(self):
 		self.clean()
+		# the counter answers to who has the chat: the reader has its role, as on a real site
+		frappe.get_doc("User", READER).add_roles("Raven User")
 		frappe.set_user(READER)
 
 	def tearDown(self):

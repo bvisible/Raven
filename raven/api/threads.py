@@ -50,6 +50,10 @@ def get_all_threads(
 	We will fetch the messages inside a thread when the user clicks on 'View Thread')
 	"""
 
+	# //// Neoffice — the role is asked first: a raw query is not filtered by the role permissions of its doctypes (as in
+	# //// get_channel_list, raven_channel.py). To remove if upstream asks for the role here.
+	frappe.only_for("Raven User")
+
 	# Fetch all channels in which is_thread = 1 and the current user is a member
 
 	channel = frappe.qb.DocType("Raven Channel")
@@ -145,6 +149,10 @@ def get_other_threads(
 	Get all the threads in which the user is not a participant, but is a member of the channel
 	"""
 
+	# //// Neoffice — the role is asked first: a raw query is not filtered by the role permissions of its doctypes (as in
+	# //// get_channel_list, raven_channel.py). To remove if upstream asks for the role here.
+	frappe.only_for("Raven User")
+
 	channel_member = frappe.qb.DocType("Raven Channel Member")
 	thread_channel = frappe.qb.DocType("Raven Channel").as_("thread_channel")
 	main_thread_message = frappe.qb.DocType("Raven Message").as_("main_thread_message")
@@ -233,6 +241,10 @@ def get_unread_threads(workspace: str = None, thread_id: str = None):
 	"""
 	Get the number of threads in which the user is a participant and has unread messages > 0
 	"""
+
+	# //// Neoffice — the role is asked first: a raw query is not filtered by the role permissions of its doctypes (as in
+	# //// get_channel_list, raven_channel.py). To remove if upstream asks for the role here.
+	frappe.only_for("Raven User")
 
 	channel = frappe.qb.DocType("Raven Channel")
 	channel_member = frappe.qb.DocType("Raven Channel Member")
