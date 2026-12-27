@@ -107,6 +107,12 @@ class TestIndexCleanup(IntegrationTestCase):
 		real = self._message("<p>deploy live</p>")
 		orphan = self._message("<p>deploy orphan</p>")
 		self.search.index_doc("Raven Message", real.name)
+		# //// Neoffice — Frappe v15's _index_documents inserts without deleting the document's old row, so the
+		# row written when the orphan was saved (live channel) survived the cleanup and failed the test.
+		# Drop it first, so the orphan only has its deleted-channel row. Remove once the fork's v15 matches v16.
+		self.search.sql(
+			"DELETE FROM search_fts WHERE doc_id = ?", (f"Raven Message:{orphan.name}",), commit=True
+		)
 		self.search._index_documents(
 			[_doc(orphan.name, "deploy orphan", "2026-01-03 10:00:00.000000", channel="deleted-channel")]
 		)
