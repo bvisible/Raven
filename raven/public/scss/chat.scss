@@ -29,9 +29,14 @@
             }
 
             .send-button {
+                // Frappe 16 gives an icon button a width and, to this size, the sides of a text button: nothing was left
+                // for the drawing (0 px, seen 2026-12-27). Frappe 15 already has no padding here.
+                padding: 0;
 
                 svg {
-                    fill: var(--gray-8);
+                    // --gray-8 is no variable of the desk, on 15 nor on 16: the drawing was black on the dark theme too
+                    fill: var(--text-color);
+                    flex-shrink: 0;
                 }
 
                 // padding-right: 4px;

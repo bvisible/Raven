@@ -1,7 +1,7 @@
 // //// Neoffice — upstream COMMENTED OUT this whole desk widget in v3.0.0: only the two imports
 // //// at the bottom survive there. We keep it live, because the cockpit rail's Synk icon opens
 // //// this very widget docked — removing it would take the desk chat away from every Neoffice
-// //// user. Their frappe-17 version guard is adopted below.
+// //// user. Their frappe-17 version guard is adopted below; the frappe-16 one is not.
 // ////
 // //// Reconstructed from ac601a48f at the v3 merge: resolving the conflict by keeping "our" hunk
 // //// spliced our live code between upstream's COMMENTED-OUT context lines, so the opening
@@ -14,8 +14,13 @@ $(document).on('app_ready', function () {
     if (frappe.boot.show_raven_chat_on_desk && frappe.user.has_role("Raven User")) {
 
         try {
-            // If on mobile or on frappe v16, do not show the chat
-            if (frappe.is_mobile() || frappe.boot.versions["frappe"].startsWith('16') || frappe.boot.versions["frappe"].startsWith('17')) {
+            // //// Neoffice — upstream shows no chat on Frappe 16 (a79c689aa): its floating bar has no place in that
+            // desk. Ours is docked under the cockpit, which the theme mounts on 16 as on 15, and the menu's
+            // « Business messaging » entry only wakes it: on 16 the entry opened nothing (2026-12-27). So the
+            // docked chat goes on 16 too, and only the floating bar, below, stays off there. Frappe 17: not
+            // tried, upstream's guard is kept.
+            const major = parseInt(frappe.boot.versions["frappe"], 10);
+            if (frappe.is_mobile() || major >= 17) {
                 return;
             }
 
@@ -42,6 +47,9 @@ $(document).on('app_ready', function () {
                 });
                 return;
             }
+
+            // //// Neoffice — the floating bar: Frappe 15 only, as upstream has it (see above).
+            if (major >= 16) return;
 
             let main_section = $(document).find('.main-section');
 

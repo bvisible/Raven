@@ -54,6 +54,7 @@ say why; never delete a row to get a green run.
 | `raven/permissions.py` | present | `^def is_portal_account\(` | a portal account never enters the chat nor reads its directory |
 | `raven/api/raven_message.py` | present | `^def get_messages_with_dates\(` | the desk chat widget reads its messages there; upstream removed both |
 | `raven/public/js/raven.bundle.js` | present | `raven_chat` | the desk chat widget is kept |
+| `raven/public/js/raven.bundle.js` | absent | `startsWith\(.16.\)` | the docked chat opens on Frappe 16 too: upstream's guard made the menu's entry do nothing there |
 | `raven/raven/doctype/raven_settings/raven_settings.json` | present | `"fieldname": "show_raven_on_desk"` | the box that shows the widget on the desk |
 | `raven/raven/doctype/raven_settings/raven_settings.json` | present | `nFirebase` | we push through our own Firebase project |
 | `raven/hooks.py` | absent | `^app_include_icons` | it would load the Raven mark into the desk, beside our own icon |
