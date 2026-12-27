@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/web-rq7yhNu7.js","assets/asyncToGenerator-BVcl5FgL.js","assets/dist-s6vm07vB.js"])))=>i.map(i=>d[i]);
+import{t as e}from"./preload-helper-D_xSHaai.js";import{registerPlugin as t}from"./dist-s6vm07vB.js";var n=t(`AppLauncher`,{web:()=>e(()=>import(`./web-rq7yhNu7.js`).then(e=>new e.AppLauncherWeb),__vite__mapDeps([0,1,2]))});export{n as AppLauncher};

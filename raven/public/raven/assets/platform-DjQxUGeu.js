@@ -1,0 +1,1 @@
+var e=typeof navigator<`u`&&/android/i.test(navigator.userAgent),t=typeof navigator<`u`&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform===`MacIntel`&&navigator.maxTouchPoints>1),n=typeof navigator<`u`&&(navigator.platform.startsWith(`Mac`)||t);export{n,t as r,e as t};

@@ -1,0 +1,1 @@
+import{t as e}from"./asyncToGenerator-BVcl5FgL.js";import{WebPlugin as t}from"./dist-s6vm07vB.js";var n=class extends t{canOpenUrl(t){return e(function*(){return{value:!0}})()}openUrl(t){return e(function*(){return window.open(t.url,`_blank`),{completed:!0}})()}};export{n as AppLauncherWeb};
