@@ -160,7 +160,8 @@ const SendButton = ({
     }
 
     return (
-        <div className="flex items-center gap-px">
+        //// Neoffice — `shrink-0`: the actions wrap, Send and its options never leave the composer (reason: ChatInput).
+        <div className="flex shrink-0 items-center gap-px">
             <Button
                 size="sm"
                 type="button"
@@ -178,7 +179,8 @@ const SendButton = ({
                 {!loading && (
                     <>
                         {autoSilent ? <BellOffIcon /> : <SendIcon />}
-                        <span>{_("Send")}</span>
+                        {/* //// Neoffice — the paper plane alone in a narrow composer; the button keeps its aria-label. */}
+                        <span className="@max-[440px]/composer:hidden">{_("Send")}</span>
                     </>
                 )}
             </Button>

@@ -63,15 +63,27 @@ const MessageHeader = ({ message, user }) => {
 
 const MessageContent = ({ message, user }) => {
     return <div>
-        {message.text && <TiptapRenderer message={{
+        {message.text && message.message_type !== 'Location' && <TiptapRenderer message={{
             ...message,
             message_type: 'Text'
         }} />}
         {message.message_type === 'Image' && <ImageMessageBlock message={message} user={user} />}
         {message.message_type === 'File' && <FileMessageBlock message={message} user={user} />}
-        {/* A voice note (Raven 3.3) has no text: without its player the message would read as empty. */}
-        {message.message_type === 'Voice' && <audio src={message.file} controls preload='metadata' style={{ width: '100%', maxWidth: '280px' }} />}
+        {/* A voice note (Raven 3.3) has no text: without its player the message would read as empty. Its width is its own:
+            this block is only as wide as what it holds, so a share of it was 0 px under a message of the same person. */}
+        {message.message_type === 'Voice' && <audio src={message.file} controls preload='metadata' style={{ width: '280px', maxWidth: '100%' }} />}
+        {message.message_type === 'Location' && <LocationBlock message={message} />}
     </div>
+}
+
+/** A shared location (Raven 3.3): its map, that opens the maps app. Its text is only that link's bare address. */
+const LocationBlock = ({ message }) => {
+    const link = new DOMParser().parseFromString(message.text ?? '', 'text/html').querySelector('a[href^="https://"]')?.href
+    const label = __('Open location in maps')
+    return <a href={link} target='_blank' rel='noopener noreferrer' style={{ display: 'inline-block', maxWidth: '100%' }}>
+        {message.file && <img src={message.file} alt='' loading='lazy' style={{ display: 'block', width: '280px', maxWidth: '100%', borderRadius: '8px', marginBottom: '4px' }} />}
+        {label}
+    </a>
 }
 
 export default MessageItem

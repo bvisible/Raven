@@ -52,8 +52,12 @@ export { getDateObject as fromServerDatetime } from "@lib/date"
 /** Human label for toasts and list rows, e.g. "Mon, Aug 11 at 9:00 AM" or "Mon, Aug 11 at 21:00". */
 export const formatDateTimeLabel = (time: Dayjs, timeFormat: TimeFormat) => {
     // The year only earns its place when it isn't this year.
-    const day = time.year() === dayjs().year() ? "ddd, MMM D" : "ddd, MMM D, YYYY"
-    return time.format(`${day} [at] ${clockFormat(timeFormat)}`)
+    const thisYear = time.year() === dayjs().year()
+    //// Neoffice — the day before the month outside English, and a translatable « at » (maintenance#1324): upstream wrote
+    //// « dim., déc. 27 at 15:15 » for a French account.
+    const dayFirst = time.locale() !== "en"
+    const day = dayFirst ? (thisYear ? "ddd D MMM" : "ddd D MMM YYYY") : (thisYear ? "ddd, MMM D" : "ddd, MMM D, YYYY")
+    return _("{0} at {1}", [time.format(day), time.format(clockFormat(timeFormat))])
 }
 
 /** The delivery sweeps run every 5 minutes; times off that grid fire late.

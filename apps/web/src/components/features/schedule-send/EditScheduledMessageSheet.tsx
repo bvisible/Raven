@@ -85,7 +85,8 @@ export const EditScheduledMessageSheet = ({ row, open, onOpenChange, onDone }: E
                     {/* Delivery time: date + time side by side on one row, the quiet-hours hint on the label's. */}
                     <div className="flex shrink-0 flex-col gap-2">
                         <div className="flex items-center justify-between gap-3">
-                            <Label>{_("Delivery time")}</Label>
+                            {/* //// Neoffice — a context: without it the shop's word is served (« Délai de livraison », a parcel's). */}
+                            <Label>{_("Delivery time", undefined, "Scheduled message")}</Label>
                             <QuietHint hint={quietHint} />
                         </div>
                         {/* Grid, not flex — exact equal halves for the two fields. */}

@@ -3181,6 +3181,7 @@ msgstr ""
 
 #: apps/web/src/components/features/schedule-send/EditScheduledMessageSheet.tsx:88
 #: apps/web/src/components/features/schedule-send/ScheduleTimePicker.tsx:68
+msgctxt "Scheduled message"
 msgid "Delivery time"
 msgstr ""
 
@@ -13235,6 +13236,10 @@ msgstr ""
 #. Settings'
 #: raven/raven/doctype/raven_settings/raven_settings.json:284
 msgid "us"
+msgstr ""
+
+#: apps/web/src/lib/timeUtils.ts:60
+msgid "{0} at {1}"
 msgstr ""
 
 #: apps/web/src/utils/userDisplay.ts:36

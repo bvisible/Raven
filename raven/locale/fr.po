@@ -3192,6 +3192,7 @@ msgstr "Suppression…"
 
 #: apps/web/src/components/features/schedule-send/EditScheduledMessageSheet.tsx:88
 #: apps/web/src/components/features/schedule-send/ScheduleTimePicker.tsx:68
+msgctxt "Scheduled message"
 msgid "Delivery time"
 msgstr "Heure d'envoi"
 
@@ -6617,7 +6618,7 @@ msgstr "Aucun fournisseur d'IA n'est configuré. Configurez au moins un fourniss
 #: apps/web/src/components/features/ChatInput/gifs/GifPicker.tsx:86
 #, python-brace-format
 msgid "No GIFs for “{0}”"
-msgstr "Aucun GIF pour « {0} »"
+msgstr "Aucun GIF pour « {0} »"
 
 #: apps/web/src/components/features/ChatInput/gifs/GifPicker.tsx:86
 msgid "No GIFs found"
@@ -13250,6 +13251,10 @@ msgstr "pour sélectionner"
 #: raven/raven/doctype/raven_settings/raven_settings.json:284
 msgid "us"
 msgstr "us"
+
+#: apps/web/src/lib/timeUtils.ts:60
+msgid "{0} at {1}"
+msgstr "{0} à {1}"
 
 #: apps/web/src/utils/userDisplay.ts:36
 #, python-brace-format

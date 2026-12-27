@@ -700,9 +700,12 @@ const ChatInput = forwardRef<HTMLFormElement, ChatInputProps>(({ channelID, isDi
                                         )}
                                     />
                                 )}
-                                <div className="flex items-center gap-1 px-1 pb-1">
+                                {/* //// Neoffice — the row is a container, and its actions wrap. Beside our menu, a conversation with a
+                                    //// thread open is about 385 px wide at 1440: with the two buttons 3.3 added (voice note, location), upstream's
+                                    //// row pushed Send and its options out of the box. Remove when upstream's row fits a narrow composer. */}
+                                <div className="@container/composer flex items-center gap-1 px-1 pb-1">
                                     {/* While recording every action but Send is inert */}
-                                    <div inert={recording} className={cn("flex items-center gap-1", recording && RECORDING_DISABLED)}>
+                                    <div inert={recording} className={cn("flex min-w-0 flex-wrap items-center gap-1", recording && RECORDING_DISABLED)}>
                                         <AddFileButton channelID={channelID} onAfterAttach={() => editor?.commands.focus()} />
                                         <Tooltip>
                                             <TooltipTrigger asChild>

@@ -65,7 +65,8 @@ export const ScheduleTimePicker = ({ onConfirm, onCancel, onPickChange, busy, la
         <div className="flex w-full flex-col gap-2">
             {/* Phones: the fields fill their row, so the hint shares the label's. */}
             <div className="flex items-center justify-between gap-3">
-                <Label>{label ?? _("Delivery time")}</Label>
+                {/* //// Neoffice — a context: without it the shop's word is served (« Délai de livraison », a parcel's). */}
+                <Label>{label ?? _("Delivery time", undefined, "Scheduled message")}</Label>
                 {messageOptions && isMobile && <QuietHint hint={quietHint} />}
             </div>
             <div className="flex items-center gap-3">
