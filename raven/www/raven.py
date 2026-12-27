@@ -71,21 +71,28 @@ def get_context(context):
 			boot = get_navbar_boot()
 		except Exception as e:
 			raise frappe.SessionBootFailed from e
-			# //// Neoffice - push_relay_server_url and server_script_enabled now come from get_navbar_boot()
-			# //// (1c1c81edc, 2026-05-11 "feat(frappe-shell): integrate native Frappe sidebar+navbar in /raven"), so the copies here are gone.
 
+	# Lets the client pick the socket.io port the same way desk does
+	boot["dev_server"] = frappe._dev_server
+	boot["layout_direction"] = layout_direction()
+	# The scheduled messages settings warn when server scripts are off. Same default as Frappe.
+	# Site config often holds 0 or 1, and the client checks for false.
+	boot["server_script_enabled"] = frappe.session.user != "Guest" and bool(
+		frappe.conf.get("server_script_enabled", False)
+	)
 	boot_json = frappe.as_json(boot, indent=None, separators=(",", ":"))
 	boot_json = SCRIPT_TAG_PATTERN.sub("", boot_json)
 	boot_json = CLOSING_SCRIPT_TAG_PATTERN.sub("", boot_json)
 	boot_json = json.dumps(boot_json)
 
 	context.update(
-		# //// Neoffice - Frappe Shell Native (1c1c81edc, 2026-05-11 "feat(frappe-shell): integrate native Frappe sidebar+navbar in /raven"): the chrome's CSS URL is added to the
-		# //// template context here.
 		{
 			"build_version": frappe.utils.get_build_version(),
 			"boot": boot_json,
 			"csrf_token": csrf_token,
+			# On the html tag, so the first paint already has the right direction.
+			"lang": frappe.local.lang,
+			"layout_direction": boot["layout_direction"],
 		}
 	)
 
@@ -124,22 +131,11 @@ def get_context(context):
 	if frappe.session.user != "Guest":
 		capture("active_site", "raven")
 
-		boot["push_relay_server_url"] = frappe.conf.get("push_relay_server_url")
-
-		# add server_script_enabled in boot
-		if "server_script_enabled" in frappe.conf:
-			enabled = frappe.conf.server_script_enabled
-		else:
-			enabled = True
-		boot["server_script_enabled"] = enabled
-	else:
-		boot["server_script_enabled"] = False
-		boot["push_relay_server_url"] = None
-
 	return context
 
 
-@frappe.whitelist(methods=["POST"], allow_guest=True)
+# nosemgrep: guest-whitelisted-method
+@frappe.whitelist(methods=["POST"], allow_guest=True, rate_limit=None)
 def get_context_for_dev():
 	if not frappe.conf.developer_mode:
 		frappe.throw(_("This method is only meant for developer mode"))
@@ -154,14 +150,23 @@ def get_boot():
 		boot = get_navbar_boot()
 	except Exception as e:
 		raise frappe.SessionBootFailed from e
-		# //// Neoffice - same removal as L65, dev path (1c1c81edc, 2026-05-11 "feat(frappe-shell): integrate native Frappe sidebar+navbar in /raven").
 
+	boot["push_relay_server_url"] = frappe.conf.get("push_relay_server_url")
+	boot["dev_server"] = frappe._dev_server
+	boot["layout_direction"] = layout_direction()
 	boot_json = frappe.as_json(boot, indent=None, separators=(",", ":"))
 	boot_json = SCRIPT_TAG_PATTERN.sub("", boot_json)
 	boot_json = CLOSING_SCRIPT_TAG_PATTERN.sub("", boot_json)
 	boot_json = json.dumps(boot_json)
 
 	return boot_json
+
+
+def layout_direction() -> str:
+	"""Right to left for the user's language when Frappe says so, else left to right."""
+	from frappe.utils.jinja_globals import is_rtl
+
+	return "rtl" if is_rtl() else "ltr"
 
 
 def get_favicon():

@@ -1,4 +1,3 @@
-import importlib.util
 import unittest  # //// Neoffice - see TestRegisterWithRavenCloud
 from unittest.mock import MagicMock, patch
 
@@ -117,6 +116,8 @@ class TestSetupPush(IntegrationTestCase):
 
 	def test_refused_keys_are_fetched_again_at_most_once_an_hour(self):
 		setup_push()
+		self.assertEqual(frappe.db.get_default(REGISTERED_HOST_KEY), SITE)
+		self.sync_tokens.reset_mock()
 		with patch("raven.frappe_cloud_push.frappe.enqueue") as enqueue:
 			retry_after_refusal()
 			enqueue.assert_not_called()
@@ -130,7 +131,7 @@ class TestSetupPush(IntegrationTestCase):
 		setup_push()
 		settings = frappe.get_single("Raven Settings")
 		self.assertEqual(settings.get_password("push_notification_api_secret"), "rotated-secret")
-		self.sync_tokens.assert_called_once()
+		self.sync_tokens.assert_not_called()
 
 	def test_a_failed_registration_is_retried_after_an_hour(self):
 		self.register.side_effect = requests.ConnectionError("Unavailable")
@@ -210,10 +211,7 @@ class TestSetupPush(IntegrationTestCase):
 
 # //// Neoffice - Frappe 15 has no frappe.integrations.frappe_providers.cloud_settings (Frappe 16): the test
 # //// patches a class of it, and our sites never register with Raven Cloud.
-@unittest.skipUnless(
-	importlib.util.find_spec("frappe.integrations.frappe_providers.cloud_settings"),
-	"Frappe 15 has no cloud_settings",
-)
+@unittest.skipIf(frappe.__version__.startswith("15."), "Frappe 15 has no cloud_settings")
 class TestRegisterWithRavenCloud(IntegrationTestCase):
 	def test_the_token_and_hostname_go_to_the_relay_the_token_is_for(self):
 		client = MagicMock()

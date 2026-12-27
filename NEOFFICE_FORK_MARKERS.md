@@ -5,11 +5,25 @@ This repository is a **fork of [The-Commit-Company/raven](https://github.com/The
 carries a `//// Neoffice` comment saying **why**, so that `grep -rn "////"` maps the whole
 divergence before an upstream merge.
 
-**Common base with upstream:** `e890308e96` (2026-09-25, upstream `main` after v3.0.0), merged
-into `origin/version-15` on 2026-09-30 with the v3 port (#567). Upstream has no `version-15`
+**Common base with upstream:** `v3.3.0` since 2026-12-27 (below). The first one with v3 was `e890308e96`
+(2026-09-25, upstream `main` after v3.0.0), merged into `origin/version-15` on 2026-09-30 with the v3 port (#567). Upstream has no `version-15`
 branch. Before that merge the base was `dfde9b1e4a8e1da526a63891e78b5d31404b38d7` (2026-01-12,
 tagged **v2.7.1**). Everything on `origin/version-15` that is not in upstream `main` is Neoffice
-work; `fork_markers.py check --base e890308e96` maps it.
+work.
+
+**Merged on 2026-12-27:** upstream `v3.3.0` (`a3ff80b94`, 92 commits) went in whole; the common base is now `v3.3.0` and
+`fork_markers.py check --base v3.3.0` maps the divergence. (Another merge, `b784fbbe5`, came between this one and October's.)
+- Kept off: the **year recap** (`show_year_recap` defaults to 0 and the patch that turns it on is a bare `return`): it ranks the
+  people who write the most by name and announces Raven's releases. A site turns it on by its box in Raven Settings.
+- Not shown: upstream's **app switcher** (`AppSwitcher.tsx` exports the plain logo in Neoffice): the cockpit around the app is
+  the only switcher.
+- Taken as upstream wrote it: GIFs by KLIPY (nothing is called until a site types its key; Tenor is gone), voice notes (two
+  touches of ours: the dot and the square of the recorder wear the design system's signal), location sharing (map tiles of
+  tile.openstreetmap.org, asked by the browser of the person who opens the picker, and only then; the message keeps an image on
+  our server), contact cards, mute, timed status, scheduled messages with files.
+- Given back to upstream: `raven/public/icons/`, `raven/public/manifest/` and `apps/web/public/splash_screens/`, which nothing of
+  ours names any more; our `icon-intern-chat.jpg` is deleted; the `linkpreview` dependency and our guard around
+  `server_script_enabled` are gone with upstream's own version of both.
 
 **Merged a third time on 2026-10-29:** upstream `v3.2.0` (`5a5e4c48e`, 41 commits) went in; the common base is now `v3.2.0` and `fork_markers.py check --base v3.2.0` maps the divergence. Nothing we dropped or kept below changed; the unique (workspace, user) constraint of 3.2 is the reason `open_workspaces.join_open_workspaces` ignores a duplicate.
 
@@ -23,6 +37,30 @@ it). What it kept on purpose: the desk chat widget (below), `apps/native/` as up
 
 This file is the **manifest**: it carries the entries for files that cannot hold a comment —
 JSON, binaries, symlinks, bundled assets — plus the notes that belong to a whole directory.
+
+## Contracts: what the next merge must not undo
+
+`fork_contracts.py` of `bvisible/neoffice-ci` judges this table on every push. Red: remove it again (marked), or change the row and
+say why; never delete a row to get a green run.
+
+| Contract | Rule | Pattern | Why |
+| --- | --- | --- | --- |
+| `raven/api/threads.py` | present | `frappe\.only_for\("Raven User"\)` | #4158: a raw query ignores the role permissions; the lists ask for the role first |
+| `raven/api/notifications.py` | present | `frappe\.only_for\("Raven User"\)` | #4158, same |
+| `raven/api/mentions.py` | present | `frappe\.only_for\("Raven User"\)` | #4158, same |
+| `raven/api/search.py` | present | `frappe\.only_for\("Raven User"\)` | #4158, same |
+| `raven/api/raven_message.py` | present | `frappe\.only_for\("Raven User"\)` | #4158, same (saved messages, unread counts) |
+| `raven/api/raven_channel.py` | present | `frappe\.only_for\("Raven User"\)` | #4158, same (list of channels) |
+| `raven/permissions.py` | present | `^def is_portal_account\(` | a portal account never enters the chat nor reads its directory |
+| `raven/api/raven_message.py` | present | `^def get_messages_with_dates\(` | the desk chat widget reads its messages there; upstream removed both |
+| `raven/public/js/raven.bundle.js` | present | `raven_chat` | the desk chat widget is kept |
+| `raven/raven/doctype/raven_settings/raven_settings.json` | present | `"fieldname": "show_raven_on_desk"` | the box that shows the widget on the desk |
+| `raven/raven/doctype/raven_settings/raven_settings.json` | present | `nFirebase` | we push through our own Firebase project |
+| `raven/hooks.py` | absent | `^app_include_icons` | it would load the Raven mark into the desk, beside our own icon |
+| `raven/patches/v3_0/add_native_oauth_redirect.py` | present | `^\treturn$` | our OAuth client is the Neoffice mobile app's; upstream's app must not sign in with it |
+| `raven/patches/v3_0/show_year_recap_by_default.py` | present | `^\treturn$` | the year recap stays off until a site ticks its box |
+| `apps/web/src/components/layout/PrimarySidebar/AppSwitcher.tsx` | present | `export default FRAPPE_INTEGRATION \? RavenLogo : AppSwitcher` | the cockpit is the only app switcher |
+| `apps/web/src/components/features/ChatInput/RecordingMeter.tsx` | absent | `bg-surface-red-6 animate-pulse` | design system §6.21: never red while listening, no endless pulse |
 
 ## raven
 
@@ -72,7 +110,7 @@ hash lines of `index.html` and `www/raven.html` after every rebuild (24 hunks, 2
 | `raven/public/raven/sw.js` | Workbox service worker, generated by `vite-plugin-pwa`. Pure build output. |
 | `raven/public/raven/manifest.webmanifest` | PWA manifest, copied by `vite build` from `apps/web/public/manifest.webmanifest` (see the JSON table below). Pure build output: rebuild, never edit. |
 | `raven/public/raven/safari-pinned-tab.svg` | Verbatim copy of `frontend/public/safari-pinned-tab.svg`, which is **unchanged from upstream** — it only appears in the diff because the build output is committed. The `////` note lives in the **source** file so that every rebuild carries it into the copy; that is the only reason an otherwise-untouched upstream file carries a marker. |
-| `raven/public/raven/splash_screens/**` | Copies of `apps/web/public/splash_screens/**` (Neoffice artwork, `040d0b8a9`). Not referenced since 2026-10-08: the launch images are the theme's (below). |
+| `raven/public/raven/splash_screens/**` | Copies of `apps/web/public/splash_screens/**` (upstream's). Not referenced: the launch images are the theme's. |
 | `raven/www/raven.html` | Generated from `frontend/index.html` by `yarn copy-html-entry`. Carries the same regenerated `////` header. |
 
 ### Binary files
@@ -83,12 +121,9 @@ or change only when this manifest names it, or when a pattern of this table matc
 
 | Binary | Why |
 |---|---|
-| `apps/web/public/splash_screens/*` | The Neoffice splash screens of the PWA, replacing upstream's (`040d0b8a9`, 2024-10-07). **No longer referenced since 2026-10-08**: `apps/web/index.html` names the launch images neoffice_theme renders from the brand's chat bubble, under the same names and sizes (`/assets/neoffice_theme/icons/synk/splash/`, maintenance#1316). Their names and sizes are still the list those renders follow; at the next upstream merge, take upstream's files. |
-| `raven/public/raven/splash_screens/*` | Their copies, made by `vite build` (commit-the-build, above). Never edit them: rebuild. |
+| `raven/public/raven/splash_screens/*` | Copies of upstream's `apps/web/public/splash_screens/`, made by `vite build` (commit-the-build, above). Never edit them: rebuild. |
 | `raven/public/raven-logo.png` | Synk wordmark. |
-| `raven/public/manifest/*` | The Neoffice favicons and PWA icons, same commit as the splash screens. |
 | `raven/public/fonts/*` | The fonts of the desk chat widget's stylesheet (`CalSans`, `NewsreaderVariable`), **kept** with the widget that upstream removed (decision of 2026-10-25). |
-| `raven/public/icons/*` | The `apps_v2` Synk tile rendered as PNG (2026-10-08 morning, maintenance#1316), replacing upstream's black Raven mark. **No longer referenced since 2026-10-08 evening**: the manifest and `www/raven.py` name the renders of the brand's chat bubble that neoffice_theme hosts (`/assets/neoffice_theme/icons/synk/`; Streamline's licence keeps them out of this repository). At the next upstream merge, take upstream's files. |
 | `raven/public/favicon.ico` | The same `apps_v2` tile at 128 px (PNG data, as upstream's was). No longer the `favicon_ico` fallback of `www/raven.py` since 2026-10-08 (the theme's `icon-48.png` is). `raven/public/raven_logo.svg` carries the same tile and its own marker; the rail shows the theme's `chat-bubble-text.svg` instead (the About panel, which shows `raven_logo.svg`, is hidden in Neoffice). |
 
 ### Bench bundle — `raven/public/js/raven.bundle.js`
@@ -107,7 +142,7 @@ is marked in `raven/public/js/raven_chat/**` and `raven/public/scss/raven.bundle
 |---|---|
 | `apps/web/public/manifest.webmanifest` | The PWA's manifest (JSON, no comment syntax): name « Messagerie d'entreprise » and short name « Messagerie » (**Synk** until 2026-10-27), a French description, `lang` `fr`, the cream paper `#FAF3EA` for the background and theme colours, and the icons of neoffice_theme, `/assets/neoffice_theme/icons/synk/icon-*.png` and the two maskable ones (2026-10-08, maintenance#1316). The v3 merge had brought back upstream's "Raven" name and black colours. `src/installIdentity.test.ts` keeps it so. |
 | `raven/raven/doctype/raven_user/raven_user.json` | `time_format` default `12-hour` → `24-hour`, the reason in the field's own `description`: our customers are in Suisse romande, where nobody reads a 12-hour clock. `onboarded` (upstream 3.1) defaults to `1` instead of `0`: nobody meets the profile step of the setup flow we never show (decision of 2026-10-25). |
-| `raven/raven/doctype/raven_settings/raven_settings.json` | `push_notification_service` options `Frappe Cloud\nRaven` → `Frappe Cloud\nFirebase\nRaven` (`47b8b2243`): we self-host and push through our own Firebase project, not Raven Cloud. Labels name the app « the business messaging » (Synk until 2026-10-27; the tab « Synk Mobile » is « Mobile app »). `show_raven_on_desk` (Check, default 1, in `field_order`) is kept although upstream removed it with the desk widget: `boot.py` hands it to the desk as `show_raven_chat_on_desk`, which shows the Synk icon in the cockpit's rail. `setup_completed` (upstream 3.1) defaults to `1` instead of unset (no setup screen, decision of 2026-10-25). |
+| `raven/raven/doctype/raven_settings/raven_settings.json` | `push_notification_service` options `Frappe Cloud\nRaven` → `Frappe Cloud\nFirebase\nRaven` (`47b8b2243`): we self-host and push through our own Firebase project, not Raven Cloud. Labels name the app « the business messaging » (Synk until 2026-10-27; the tab « Synk Mobile » is « Mobile app »). `show_raven_on_desk` (Check, default 1, in `field_order`) is kept although upstream removed it with the desk widget: `boot.py` hands it to the desk as `show_raven_chat_on_desk`, which shows the Synk icon in the cockpit's rail. `setup_completed` (upstream 3.1) defaults to `1` instead of unset (no setup screen, decision of 2026-10-25). `show_year_recap` (upstream 3.3) defaults to `0` instead of `1` (2026-12-27, see the merge record). `modified` was moved to `2026-12-27 12:00:00` so that the change is imported. |
 | `raven/raven/doctype/raven_ai_pending_action/raven_ai_pending_action.json` | **New doctype** (`7cdc45189`), no upstream equivalent. Fieldnames: `action_type`, `status`, `channel_id`, `message_id`, `bot`, `priority`, `expires_at`, `confirmed_at`, `executed_at`, `action_data`, `preview_message`, `confirmation_message`, `handler_path`, `execution_result`, `error_message`. Backs the confirmation workflow of `raven/ai/pending_action_manager.py`: a local model is far likelier to propose a wrong write, so a create/update/delete is parked until the user confirms. |
 | `raven/raven_bot/doctype/raven_bot/raven_bot.json` | `model_provider` options gain `Nora` + a `description` (`6375b651f`): a bot can delegate the whole turn to NORA (prompt, RAG, ERP tools). `modified` was hand-edited to `2026-01-04 10:00:00.000000` so the change reimports. |
 | `raven/raven/workspace/raven/raven.json` | Desk workspace label/title/content rebranded Raven → Synk (`1d6dea095`, `49ee6e172`). The header reads `synk`; the onboarding block of the content is gone because upstream 3.1 removed the module onboarding. |
@@ -129,8 +164,7 @@ All of them are the Neoffice/Synk artwork replacing upstream's Raven artwork
 
 | Path | Note |
 |---|---|
-| `raven/public/icon-intern-chat.jpg` | **Added.** Apps-screen tile icon until 2026-10-27; `add_to_apps_screen` names the brand's chat bubble of neoffice_theme since. No longer referenced. |
-| `raven/public/manifest/*.png`, `favicon.ico` | Neoffice favicons / PWA icons. |
+| `raven/public/favicon.ico` | The Neoffice favicon. |
 
 ### Deleted / renamed
 

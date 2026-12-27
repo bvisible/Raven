@@ -69,6 +69,8 @@ const MessageContent = ({ message, user }) => {
         }} />}
         {message.message_type === 'Image' && <ImageMessageBlock message={message} user={user} />}
         {message.message_type === 'File' && <FileMessageBlock message={message} user={user} />}
+        {/* A voice note (Raven 3.3) has no text: without its player the message would read as empty. */}
+        {message.message_type === 'Voice' && <audio src={message.file} controls preload='metadata' style={{ width: '100%', maxWidth: '280px' }} />}
     </div>
 }
 

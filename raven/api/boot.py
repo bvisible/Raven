@@ -203,11 +203,8 @@ def get_navbar_boot() -> dict:
 	boot.setdefault("developer_mode", bool(frappe.conf.get("developer_mode")))
 
 	# Raven-specific defensive defaults.
+	# server_script_enabled is not set here: raven.boot gives it (_raven_keys), with Frappe's own default, off.
 	boot["push_relay_server_url"] = frappe.conf.get("push_relay_server_url")
-	if "server_script_enabled" in frappe.conf:
-		boot["server_script_enabled"] = frappe.conf.server_script_enabled
-	else:
-		boot["server_script_enabled"] = True
 
 	# Merge boot's stock `__messages` (country names, etc.) with the full
 	# translation dict of every installed app so the embedded shell can
