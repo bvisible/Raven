@@ -22,10 +22,12 @@ class TestCustomersLeaveThePeopleList(IntegrationTestCase):
 		self.sendmail = patch("frappe.sendmail")
 		self.sendmail.start()
 		frappe.set_user("Administrator")
+		# A savepoint, never a rollback of the whole transaction: that one takes the global test records of the run with it.
+		frappe.db.savepoint("people_list_test")
 
 	def tearDown(self):
 		frappe.set_user("Administrator")
-		frappe.db.rollback()
+		frappe.db.rollback(save_point="people_list_test")
 		self.sendmail.stop()
 
 	def _account(self, email, *roles):
@@ -87,13 +89,14 @@ class TestCustomersLeaveThePeopleList(IntegrationTestCase):
 	def test_whoever_wrote_or_was_written_to_stays(self):
 		for author in (CUSTOMER, COLLEAGUE):
 			with self.subTest(author=author):
+				frappe.db.savepoint("one_author")
 				self._customer_left_in_the_list()
 				channel = self._conversation()
 				self._message(channel, author)
 				execute()
 				self.assertTrue(frappe.db.exists("Raven User", CUSTOMER))
 				self.assertTrue(frappe.db.exists("Raven Channel", channel))
-				frappe.db.rollback()
+				frappe.db.rollback(save_point="one_author")
 
 	def test_a_colleague_who_loses_the_chat_stays_listed_as_disabled(self):
 		account = self._account(COLLEAGUE, "Raven User", "Website Manager")
