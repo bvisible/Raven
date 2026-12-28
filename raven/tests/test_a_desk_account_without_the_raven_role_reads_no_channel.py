@@ -18,6 +18,9 @@ class TestADeskAccountWithoutTheRavenRoleReadsNoChannel(IntegrationTestCase):
 		# test@example.com owns the workspace, test1 is a Raven User, test2 holds no Raven role. Both are members of the workspace.
 		frappe.get_doc("User", "test@example.com").add_roles("Raven Admin", "Raven User")
 		frappe.get_doc("User", "test1@example.com").add_roles("Raven User")
+		# //// Neoffice — test2 holds a desk role: without one, losing the Raven User role makes it an account of the portal,
+		# //// whose row leaves the people list at once (raven/former_colleagues.py).
+		frappe.get_doc("User", "test2@example.com").add_roles("Website Manager")
 		frappe.get_doc("User", "test2@example.com").remove_roles("Raven Admin", "Raven User")
 		frappe.clear_cache()
 		# a precondition that speaks: a hook that gave the role back would make every test below meaningless
@@ -29,9 +32,9 @@ class TestADeskAccountWithoutTheRavenRoleReadsNoChannel(IntegrationTestCase):
 			{"doctype": "Raven Workspace", "workspace_name": "Role Check Workspace", "type": "Public"}
 		).insert()
 		for user in ("test1@example.com", "test2@example.com"):
-			frappe.get_doc({"doctype": "Raven Workspace Member", "user": user, "workspace": workspace.name}).insert(
-				ignore_permissions=True
-			)
+			frappe.get_doc(
+				{"doctype": "Raven Workspace Member", "user": user, "workspace": workspace.name}
+			).insert(ignore_permissions=True)
 		self.channel = frappe.get_doc(
 			{
 				"doctype": "Raven Channel",

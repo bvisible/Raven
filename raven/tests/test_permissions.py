@@ -28,6 +28,9 @@ class TestPermissions(IntegrationTestCase):
 		user1.remove_roles("Raven Admin")
 
 		user2 = frappe.get_doc("User", "test2@example.com")
+		# //// Neoffice — test2 holds a desk role: without one, losing the Raven User role makes it an account of the portal,
+		# //// whose row leaves the people list at once (raven/former_colleagues.py).
+		user2.add_roles("Website Manager")
 		user2.remove_roles("Raven Admin")
 		user2.remove_roles("Raven User")
 

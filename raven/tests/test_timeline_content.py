@@ -91,6 +91,9 @@ class TestTimelineContent(IntegrationTestCase):
 		# //// without holding the Raven User role. Empty and no error: this runs on every form load.
 		# setUp leaves the workspace owner in session, who may not write a User
 		frappe.set_user("Administrator")
+		# //// Neoffice — test2 holds a desk role: without one, losing the Raven User role makes it an account of the portal,
+		# //// whose row leaves the people list at once (raven/former_colleagues.py).
+		frappe.get_doc("User", "test2@example.com").add_roles("Website Manager")
 		frappe.get_doc("User", "test2@example.com").remove_roles("Raven Admin", "Raven User")
 		frappe.clear_cache()
 		self.assertNotIn("Raven User", frappe.get_roles("test2@example.com"))

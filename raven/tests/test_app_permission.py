@@ -50,8 +50,10 @@ class TestAppPermission(IntegrationTestCase):
 		self.assertFalse(self._tile_for(EMAIL))
 
 	def test_an_account_that_lost_the_raven_user_role_does_not(self):
-		# what add_user_to_raven does when the role goes: the row stays, disabled
+		# what add_user_to_raven does when a colleague loses the role: the row stays, disabled. A colleague holds a desk role;
+		# without one the account is one of the portal, and its row leaves (raven/former_colleagues.py).
 		user = frappe.get_doc("User", EMAIL)
+		user.add_roles("Website Manager")
 		user.remove_roles("Raven User")
 		self.assertEqual(frappe.db.get_value("Raven User", EMAIL, "enabled"), 0)
 		self.assertFalse(self._tile_for(EMAIL))
