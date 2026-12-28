@@ -48,3 +48,5 @@ raven.patches.neoffice.legacy_system_messages_carry_their_event #2
 raven.patches.neoffice.images_sent_as_files_are_images
 # //// Neoffice — the people already in the messaging join the workspaces anyone may join (maintenance#1553).
 raven.patches.neoffice.everyone_joins_the_open_workspaces
+# //// Neoffice — the customers of the portal still in the people list, disabled since they lost the desk, leave it.
+raven.patches.neoffice.customers_leave_the_people_list

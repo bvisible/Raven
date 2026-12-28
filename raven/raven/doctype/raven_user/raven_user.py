@@ -292,6 +292,11 @@ def add_user_to_raven(doc, method):
 				raven_user.first_name = doc.first_name
 			raven_user.enabled = 0
 			raven_user.save(ignore_permissions=True)
+			# //// Neoffice — an account that became a customer of the portal leaves the people list, unless it wrote or was
+			# //// written to; upstream only disables it, and the customer stayed listed among the colleagues for good.
+			from raven.former_colleagues import leave_the_people_list
+
+			leave_the_people_list(raven_user.name)
 	else:
 		# Raven user does not exist.
 		# Only create raven user if it exists in the system.
