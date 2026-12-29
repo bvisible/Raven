@@ -32,7 +32,7 @@
     "@capacitor/status-bar": "8.0.3",
     "@capawesome/capacitor-badge": "8.0.2",
     "@capawesome/capacitor-file-picker": "8.1.0",
-    "@neoffice/frappe-sidebar-react": "git+https://github.com/bvisible/frappe-sidebar-react.git#a026fed26ecd7bab66aa7af6d2b401a32469ea07",
+    "@neoffice/frappe-sidebar-react": "git+https://github.com/bvisible/frappe-sidebar-react.git#2c290242051d5766938e3d1e07f1119f1fd5d105",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
