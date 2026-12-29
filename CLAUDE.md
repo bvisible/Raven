@@ -144,7 +144,7 @@ Workflows in `.github/workflows/`:
 
 ### Comment ça marche
 
-1. Modif d'un fichier source (`apps/web/...`) en local → `git commit` → `git push origin version-15`. **Ne pas builder localement.**
+1. Modif d'un fichier source (`apps/web/...`) en local → `git commit` → `git push origin version-16`. **Ne pas builder localement.**
 2. Le workflow `.github/workflows/build-frontend.yml` détecte le push, lance `yarn build` sur ubuntu-latest (~1-2 min) et commit les artefacts back avec un commit `[skip-build] frontend artifacts for <SHA>` (par `github-actions[bot]`).
 3. Sur les instances clients, le pipeline d'update fait `git pull` (ramène ton commit + le commit du bot). Quand `bench build --app Raven` tourne, il appelle `yarn build` à la racine — **le `package.json` voit les artefacts déjà présents et skip vite** (gate). Plus d'OOM-kill.
 
@@ -176,7 +176,7 @@ FORCE_REBUILD=1 yarn build
 
 ## Frappe Shell Native (chrome embarqué dans /raven)
 
-Depuis 2026-05-11, `/raven` rend le **même chrome que `/app/home`** (sidebar Frappe collapsée 50px avec hover-expand + app-switcher, navbar Frappe avec logo neoffice + search + horloge + calendar + notifs + Aide + user) tout en préservant l'UX Raven existante (workspaces + channels + chat). C'est l'application du [pattern Frappe Shell Native](https://github.com/bvisible/Raven/blob/version-15/raven/api/boot.py) commun à Mint et Neoconstruction.
+Depuis 2026-05-11, `/raven` rend le **même chrome que `/app/home`** (sidebar Frappe collapsée 50px avec hover-expand + app-switcher, navbar Frappe avec logo neoffice + search + horloge + calendar + notifs + Aide + user) tout en préservant l'UX Raven existante (workspaces + channels + chat). C'est l'application du [pattern Frappe Shell Native](https://github.com/bvisible/Raven/blob/version-16/raven/api/boot.py) commun à Mint et Neoconstruction.
 
 ### Comment ça marche
 
